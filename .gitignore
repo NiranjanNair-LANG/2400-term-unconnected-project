@@ -71,3 +71,4 @@ node_modules/
 
 .DS_Store
 serviceAccountKey.json
+public/js/firebase.js
