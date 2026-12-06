@@ -7,6 +7,7 @@
   <title>Dashboard | TaskMate AI</title>
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/dashboard-firestore.css">
+  <link rel="stylesheet" href="css/dashboard-ai.css">
   <script type="module" src="js/dashboard.js"></script>
 </head>
 <body hidden>
@@ -44,7 +45,7 @@
         </section>
 
         <aside class="right-column">
-          <section class="ai-card"><div class="ai-heading"><span class="ai-sparkle">✦</span><span class="ai-label">TASKMATE AI</span><span class="coming-soon">PREVIEW</span></div><h2>Break it down.</h2><p>Big task on your mind? Turn it into smaller steps you can tackle one at a time.</p><label class="sr-only" for="ai-task">Describe a large task</label><textarea id="ai-task" rows="3" placeholder="e.g. Prepare my class presentation"></textarea><button class="ai-button" id="breakdown-button" type="button">Suggest steps <span aria-hidden="true">→</span></button><div class="ai-result" id="ai-result" aria-live="polite">Your suggested steps will appear here.</div></section>
+          <section class="ai-card"><div class="ai-heading"><span class="ai-sparkle">✦</span><span class="ai-label">TASKMATE AI</span><span class="coming-soon">PREVIEW</span></div><h2>Break it down.</h2><p>Big task on your mind? Turn it into smaller steps you can tackle one at a time.</p><label class="sr-only" for="ai-task">Describe a large task</label><textarea id="ai-task" rows="3" placeholder="e.g. Prepare my class presentation"></textarea><button class="ai-button" id="breakdown-button" type="button">Suggest steps <span aria-hidden="true">→</span></button><div class="ai-result" id="ai-result" aria-live="polite">Your suggested steps will appear here.</div><ol class="generated-steps hidden" id="generated-steps"></ol><button class="add-generated-button hidden" id="add-generated-tasks" type="button">Add steps to my tasks</button><p class="ai-error" id="ai-error" role="status" aria-live="polite"></p></section>
           <section class="tip-card"><span class="tip-icon">✦</span><div><p class="eyebrow">A GENTLE REMINDER</p><h3>One thing at a time.</h3><p>Choose your next small step and give it your attention.</p></div></section>
         </aside>
       </div>

@@ -1,5 +1,6 @@
-import { auth, db } from './firebase.js';
+import { auth, db, functions } from './firebase.js';
 import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import { httpsCallable } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js';
 import {
   addDoc, collection, deleteDoc, doc, onSnapshot, orderBy, query, serverTimestamp, updateDoc
 } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
@@ -9,6 +10,7 @@ let activeFilter = 'all';
 let editingId = null;
 let stopTasksListener = null;
 let currentUser = null;
+let generatedSteps = [];
 
 const taskList = document.querySelector('#task-list');
 const taskForm = document.querySelector('#task-form');
@@ -154,12 +156,90 @@ document.querySelectorAll('[data-filter]').forEach((button) => button.addEventLi
   renderTasks();
 }));
 
-document.querySelector('#breakdown-button').addEventListener('click', () => {
-  const task = document.querySelector('#ai-task').value.trim(); const result = document.querySelector('#ai-result');
-  if (!task) { result.textContent = 'Type a task above and I’ll show a sample breakdown.'; document.querySelector('#ai-task').focus(); return; }
-  const steps = [`Gather what you need for: ${task}`, 'Break the work into a few focused parts', 'Choose the first small step and get started'];
-  result.replaceChildren(); const intro = document.createElement('strong'); intro.textContent = 'A sample starting point:'; const list = document.createElement('ol');
-  steps.forEach((step) => { const item = document.createElement('li'); item.textContent = step; list.append(item); }); result.append(intro, list);
+function showGeneratedSteps(steps) {
+  generatedSteps = steps;
+  const list = document.querySelector('#generated-steps');
+  list.replaceChildren();
+  steps.forEach((step) => {
+    const item = document.createElement('li');
+    item.textContent = step;
+    list.append(item);
+  });
+  list.classList.remove('hidden');
+  document.querySelector('#add-generated-tasks').classList.remove('hidden');
+  document.querySelector('#ai-result').textContent = 'Review these suggested steps, then add them to your task list.';
+  document.querySelector('#ai-error').textContent = '';
+}
+
+document.querySelector('#breakdown-button').addEventListener('click', generateBreakdown);
+
+async function generateBreakdown() {
+  const input = document.querySelector('#ai-task');
+  const task = input.value.trim();
+  const button = document.querySelector('#breakdown-button');
+  const error = document.querySelector('#ai-error');
+  const result = document.querySelector('#ai-result');
+  if (!task) {
+    error.textContent = 'Enter a task you would like to break down.';
+    input.focus();
+    return;
+  }
+  error.textContent = '';
+  document.querySelector('#generated-steps').classList.add('hidden');
+  document.querySelector('#add-generated-tasks').classList.add('hidden');
+  button.disabled = true;
+  button.setAttribute('aria-busy', 'true');
+  button.textContent = 'Thinking…';
+  result.textContent = 'Turning your big task into manageable steps…';
+
+  try {
+    const generate = httpsCallable(functions, 'generateTaskBreakdown', { timeout: 180000 });
+    const response = await generate({ task });
+    const steps = response.data?.steps;
+    if (!Array.isArray(steps) || steps.length < 2) throw new Error('The AI returned an unexpected response. Please try again.');
+    showGeneratedSteps(steps);
+  } catch (callError) {
+    console.error('Could not generate task breakdown:', callError);
+    const messages = {
+      'functions/unauthenticated': 'Please sign in again to use the AI task breakdown.',
+      'functions/invalid-argument': callError.message,
+      'functions/unavailable': callError.message || 'The AI service is temporarily unavailable. Please try again shortly.',
+      'functions/deadline-exceeded': 'The AI is taking longer than expected. Please try again.'
+    };
+    error.textContent = messages[callError.code] || callError.message || 'Could not generate steps. Please try again.';
+    result.textContent = 'No steps generated yet.';
+  } finally {
+    button.disabled = false;
+    button.removeAttribute('aria-busy');
+    button.innerHTML = 'Suggest steps <span aria-hidden="true">→</span>';
+  }
+}
+
+document.querySelector('#add-generated-tasks').addEventListener('click', async () => {
+  if (!currentUser || !generatedSteps.length) return;
+  const button = document.querySelector('#add-generated-tasks');
+  button.disabled = true;
+  button.textContent = 'Adding steps…';
+  try {
+    await Promise.all(generatedSteps.map((title) => addDoc(
+      collection(db, 'users', currentUser.uid, 'tasks'),
+      {
+        title: title.slice(0, 100), description: '', dueDate: '', dueTime: '',
+        reminder: false, reminderStatus: 'not_requested', completed: false,
+        createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+      }
+    )));
+    generatedSteps = [];
+    document.querySelector('#generated-steps').classList.add('hidden');
+    document.querySelector('#add-generated-tasks').classList.add('hidden');
+    document.querySelector('#ai-result').textContent = 'Steps added to your task list.';
+  } catch (error) {
+    console.error('Could not add generated tasks:', error);
+    document.querySelector('#ai-error').textContent = 'Could not add the steps. Check your connection and try again.';
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Add steps to my tasks';
+  }
 });
 
 document.querySelector('#logout-button').addEventListener('click', async () => {
