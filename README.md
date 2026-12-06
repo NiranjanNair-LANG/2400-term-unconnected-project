@@ -356,4 +356,4 @@ Codex prompts used:
     [7]: - Type: number
     - The output value that appears in the "Penalty Decay" Slider component.\
 
-- Added hugging face integration. Now does not launch without Blaze.
+- The dashboard calls the public BlinkDL/RWKV-Gradio-1 Space directly through the Gradio JavaScript client. No Firebase Cloud Function, Artifact Registry, Blaze plan, or Hugging Face token is needed for this public Space. Sign in and use the dashboard AI card to request a breakdown; add returned steps to save them to the current user's Firestore tasks. The public Space may have availability or rate limits.

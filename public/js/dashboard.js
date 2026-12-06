@@ -1,6 +1,6 @@
-import { auth, db, functions } from './firebase.js';
+import { auth, db } from './firebase.js';
 import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import { httpsCallable } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js';
+import { Client } from 'https://cdn.jsdelivr.net/npm/@gradio/client@2.9.0/dist/index.min.js';
 import {
   addDoc, collection, deleteDoc, doc, onSnapshot, orderBy, query, serverTimestamp, updateDoc
 } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
@@ -193,18 +193,24 @@ async function generateBreakdown() {
   result.textContent = 'Turning your big task into manageable steps…';
 
   try {
-    const generate = httpsCallable(functions, 'generateTaskBreakdown', { timeout: 180000 });
-    const response = await generate({ task });
-    const steps = response.data?.steps;
+    const client = await Client.connect('BlinkDL/RWKV-Gradio-1');
+    const response = await client.predict('/evaluate', {
+      ctx: `User: Break this large task into 4 to 7 short, specific, actionable subtasks.\nReturn only a numbered list, one subtask per line. Do not add an introduction or explanation.\nTask: ${task}\n\nAssistant:`,
+      token_count: 220,
+      batch_size: 8,
+      temperature: 0.7,
+      top_p: 0.5,
+      presencePenalty: 1,
+      countPenalty: 0.1,
+      penalty_decay: 0.99
+    });
+    const steps = parseGeneratedSteps(response.data?.[0]);
     if (!Array.isArray(steps) || steps.length < 2) throw new Error('The AI returned an unexpected response. Please try again.');
     showGeneratedSteps(steps);
   } catch (callError) {
     console.error('Could not generate task breakdown:', callError);
     const messages = {
-      'functions/unauthenticated': 'Please sign in again to use the AI task breakdown.',
-      'functions/invalid-argument': callError.message,
-      'functions/unavailable': callError.message || 'The AI service is temporarily unavailable. Please try again shortly.',
-      'functions/deadline-exceeded': 'The AI is taking longer than expected. Please try again.'
+      'ERR_NETWORK': 'Could not reach the Hugging Face Space. Check your connection and try again.'
     };
     error.textContent = messages[callError.code] || callError.message || 'Could not generate steps. Please try again.';
     result.textContent = 'No steps generated yet.';
@@ -213,6 +219,16 @@ async function generateBreakdown() {
     button.removeAttribute('aria-busy');
     button.innerHTML = 'Suggest steps <span aria-hidden="true">→</span>';
   }
+}
+
+function parseGeneratedSteps(output) {
+  if (typeof output !== 'string') throw new Error('The AI returned an unexpected response. Please try again.');
+  const steps = [...new Set(output.split(/\r?\n/)
+    .map((line) => line.trim().replace(/^(?:[-*•]\s+|\d+[.)]\s+)/, '').trim())
+    .filter((line) => line.length >= 3 && line.length <= 200)
+    .filter((line) => !/^(assistant|user|here are|subtasks?:?)\b/i.test(line)))].slice(0, 8);
+  if (steps.length < 2) throw new Error('The AI did not return enough clear steps. Try rephrasing your task.');
+  return steps;
 }
 
 document.querySelector('#add-generated-tasks').addEventListener('click', async () => {
