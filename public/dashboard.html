@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f3ff">
+  <title>Dashboard | TaskMate AI</title>
+  <link rel="stylesheet" href="css/dashboard.css">
+  <script src="js/dashboard.js" defer></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html"><img src="assets/logoLong.png" alt="TaskMate AI"></a>
+      <p class="nav-caption">WORKSPACE</p>
+      <nav aria-label="Main navigation"><a class="nav-link active" href="dashboard.html"><span>▦</span> My tasks</a><a class="nav-link" href="contact.html"><span>✉</span> Contact</a></nav>
+      <div class="sidebar-bottom"><div class="avatar">A</div><div><strong>Alex Morgan</strong><small>Personal workspace</small></div></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar"><div class="mobile-brand"><img src="assets/logoLong.png" alt="TaskMate AI"></div><div class="topbar-spacer"></div><span class="today-label" id="today-label"></span><a class="logout-button" href="index.html">Log out <span aria-hidden="true">↗</span></a></header>
+      <section class="greeting"><div><p class="eyebrow">YOUR PERSONAL WORKSPACE</p><h1>Good morning, Alex <span aria-hidden="true">✦</span></h1><p class="greeting-subtitle">A little progress adds up. Let’s make today count.</p></div><div class="date-chip" id="date-chip"></div></section>
+
+      <section class="stats-grid" aria-label="Task statistics">
+        <article class="stat-card"><span class="stat-icon purple-icon">▤</span><div><p>Total tasks</p><strong id="total-count">0</strong></div><small>In your workspace</small></article>
+        <article class="stat-card"><span class="stat-icon green-icon">✓</span><div><p>Completed</p><strong id="completed-count">0</strong></div><small>Nicely done</small></article>
+        <article class="stat-card"><span class="stat-icon amber-icon">◷</span><div><p>Pending</p><strong id="pending-count">0</strong></div><small>Ready for your focus</small></article>
+      </section>
+
+      <div class="content-grid">
+        <section class="tasks-section">
+          <div class="section-heading"><div><p class="eyebrow">STAY ON TRACK</p><h2>Your tasks</h2></div><div class="filters" role="group" aria-label="Filter tasks"><button class="filter-button active" data-filter="all">All</button><button class="filter-button" data-filter="pending">Pending</button><button class="filter-button" data-filter="completed">Completed</button></div></div>
+          <form class="task-form" id="task-form">
+            <div class="form-title-row"><div><span class="add-icon">＋</span><h3 id="form-heading">Add a task</h3></div><span class="demo-tag">SAMPLE DATA</span></div>
+            <label class="sr-only" for="task-title">Task title</label><input id="task-title" name="title" placeholder="What do you need to do?" required maxlength="100">
+            <label class="sr-only" for="task-description">Task description</label><textarea id="task-description" name="description" placeholder="Add a few details (optional)" rows="2" maxlength="300"></textarea>
+            <div class="form-bottom"><div class="date-fields"><label class="date-input"><span>Due date</span><input type="date" id="task-date" name="date"></label><label class="date-input"><span>Due time</span><input type="time" id="task-time" name="time"></label></div><label class="reminder-option"><input type="checkbox" id="task-reminder"><span class="checkmark"></span>Email reminder</label></div>
+            <div class="form-actions"><button type="button" class="cancel-button hidden" id="cancel-edit">Cancel</button><button class="primary-button" type="submit" id="save-task">Add task <span aria-hidden="true">＋</span></button></div>
+          </form>
+          <div class="task-list-heading"><h3>Task list</h3><span id="visible-count"></span></div>
+          <div class="task-list" id="task-list" aria-live="polite"></div>
+        </section>
+
+        <aside class="right-column">
+          <section class="ai-card"><div class="ai-heading"><span class="ai-sparkle">✦</span><span class="ai-label">TASKMATE AI</span><span class="coming-soon">PREVIEW</span></div><h2>Break it down.</h2><p>Big task on your mind? Turn it into smaller steps you can tackle one at a time.</p><label class="sr-only" for="ai-task">Describe a large task</label><textarea id="ai-task" rows="3" placeholder="e.g. Prepare my class presentation"></textarea><button class="ai-button" id="breakdown-button" type="button">Suggest steps <span aria-hidden="true">→</span></button><div class="ai-result" id="ai-result" aria-live="polite">Your suggested steps will appear here.</div></section>
+          <section class="tip-card"><span class="tip-icon">✦</span><div><p class="eyebrow">A GENTLE REMINDER</p><h3>One thing at a time.</h3><p>Choose your next small step and give it your attention.</p></div></section>
+        </aside>
+      </div>
+      <footer>Made for focused days <span>✦</span></footer>
+    </main>
+  </div>
+</body>
+</html>
