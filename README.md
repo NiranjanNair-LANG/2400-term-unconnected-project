@@ -156,3 +156,27 @@ Codex prompts used:
 
 - Made logging in and signing in work. Tasks still didn't save.
 
+    Now connect the TaskMate AI dashboard to Firebase Firestore.
+
+
+
+    Requirements:
+
+    1. Allow authenticated users to add tasks.
+    2. Save each task under users/{uid}/tasks.
+    3. Allow users to edit their tasks.
+    4. Allow users to delete their tasks.
+    5. Allow users to mark tasks as completed or pending.
+    6. Display tasks from Firestore instead of sample data.
+    7. Add filters for All, Pending, and Completed.
+    8. Display task statistics dynamically.
+    9. Save task titles, descriptions, due dates, due times, reminder preferences, and reminder status.
+    10. Make sure users can only read, update, and delete their own tasks.
+
+    Use the Firebase modular SDK.
+
+
+
+    Preserve the existing dashboard design and explain how to test each feature.
+
+- Tasks now save.
