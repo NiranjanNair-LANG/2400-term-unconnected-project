@@ -3,6 +3,9 @@ Website that tracks tasks and sends reminders.
 
 Tools used: Codex, ChatGPT, FLUX.1 [dev]
 
+Prompt used to generate image: 
+Create a modern, minimalist logo for a productivity and task management web application called "TaskMate AI".  The logo should combine a simple checkmark with a subtle AI sparkle or calendar symbol.  Use a clean, friendly, professional SaaS design.  Color palette: soft lavender, deep purple, white, and a small amount of light blue.  Use simple geometric shapes, rounded edges, and a flat vector illustration style.  The logo should be recognizable at small sizes and work on both light and dark backgrounds.  Include the text "TaskMate AI" in a clean, modern sans-serif font.  Avoid complex details, gradients that reduce readability, and unnecessary decorations.  Create a polished app logo suitable for a website and favicon.
+
 One major ChatGPT prompt used: I have this following project for my AI design tools class, give me a step by step plan and prompts to complete it.
 My idea is to have a to do list website that sends email reminders.
 
@@ -356,4 +359,11 @@ Codex prompts used:
     [7]: - Type: number
     - The output value that appears in the "Penalty Decay" Slider component.\
 
+- Now works only with Blaze plan.
+
+    Can this be made to work without artifactregistry.googleapis.com? I don't have a Blaze plan
+
 - The dashboard calls the public BlinkDL/RWKV-Gradio-1 Space directly through the Gradio JavaScript client. No Firebase Cloud Function, Artifact Registry, Blaze plan, or Hugging Face token is needed for this public Space. Sign in and use the dashboard AI card to request a breakdown; add returned steps to save them to the current user's Firestore tasks. The public Space may have availability or rate limits.
+
+
+How to run: well you'd probably need to set a firebase.js file with the api key for firestore and authentication on there, other than that i can't give a very good description because of procrastination
