@@ -1,18 +1,130 @@
-rules_version='2'
+rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // Collection: users
+    // Document ID: Firebase Authentication UID
+    // Fields (all required):
+    //   uid: string, immutable, must match the document ID and caller UID
+    //   email: string, must match the authenticated account email
+    //   createdAt: timestamp, immutable, set by serverTimestamp()
+    //   lastLoginAt: timestamp, updated with serverTimestamp()
+    // No password or credential fields are stored in Firestore.
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidUnchanged(userId) {
+      return request.resource.data.uid == userId
+        && request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified(userId) {
+      return resource.data.uid == userId
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.uid == request.auth.uid;
+    }
+
+    function hasValidUserFields() {
+      return request.resource.data.keys().hasAll([
+          'uid', 'email', 'createdAt', 'lastLoginAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'createdAt', 'lastLoginAt'
+        ])
+        && request.resource.data.uid is string
+        && request.resource.data.email is string
+        && request.resource.data.email.size() > 0
+        && request.resource.data.email.size() <= 320
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.lastLoginAt is timestamp;
+    }
+
+    function isValidUserCreate(userId) {
+      return hasValidUserFields()
+        && uidUnchanged(userId)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.lastLoginAt == request.time;
+    }
+
+    function isValidUserUpdate(userId) {
+      return hasValidUserFields()
+        && uidNotModified(userId)
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['lastLoginAt'])
+        && request.resource.data.lastLoginAt == request.time;
+    }
+
+    function hasValidTaskFields() {
+      return request.resource.data.keys().hasAll([
+          'title', 'description', 'dueDate', 'dueTime', 'reminder',
+          'reminderStatus', 'completed', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'title', 'description', 'dueDate', 'dueTime', 'reminder',
+          'reminderStatus', 'completed', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 100
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 300
+        && request.resource.data.dueDate is string
+        && request.resource.data.dueDate.size() <= 10
+        && request.resource.data.dueTime is string
+        && request.resource.data.dueTime.size() <= 5
+        && request.resource.data.reminder is bool
+        && request.resource.data.reminderStatus in ['not_requested', 'pending', 'sent']
+        && request.resource.data.completed is bool
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        && ((request.resource.data.reminder
+              && request.resource.data.reminderStatus in ['pending', 'sent'])
+            || (!request.resource.data.reminder
+              && request.resource.data.reminderStatus == 'not_requested'));
+    }
+
+    function isValidTaskCreate() {
+      return hasValidTaskFields()
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function isValidTaskUpdate() {
+      return hasValidTaskFields()
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidUserCreate(userId);
+      allow update: if isOwner(userId) && isValidUserUpdate(userId);
+      allow delete: if false;
+
+      match /tasks/{taskId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidTaskCreate();
+        allow update: if isOwner(userId) && isValidTaskUpdate();
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // All other collections and subcollections are denied until explicitly modeled.
     match /{document=**} {
-      // This rule allows anyone with your database reference to view, edit,
-      // and delete all data in your database. It is useful for getting
-      // started, but it is configured to expire after 30 days because it
-      // leaves your app open to attackers. At that time, all client
-      // requests to your database will be denied.
-      //
-      // Make sure to write security rules for your app before that time, or
-      // else all client requests to your database will be denied until you
-      // update your rules.
-      allow read, write: if request.time < timestamp.date(2027, 1, 4);
+      allow read, write: if false;
     }
   }
 }

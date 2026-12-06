@@ -6,9 +6,10 @@
   <meta name="theme-color" content="#f6f3ff">
   <title>Dashboard | TaskMate AI</title>
   <link rel="stylesheet" href="css/dashboard.css">
-  <script src="js/dashboard.js" defer></script>
+  <link rel="stylesheet" href="css/dashboard-firestore.css">
+  <script type="module" src="js/dashboard.js"></script>
 </head>
-<body>
+<body hidden>
   <div class="app-layout">
     <aside class="sidebar">
       <a class="brand" href="dashboard.html"><img src="assets/logoLong.png" alt="TaskMate AI"></a>
@@ -18,7 +19,7 @@
     </aside>
 
     <main class="main-content">
-      <header class="topbar"><div class="mobile-brand"><img src="assets/logoLong.png" alt="TaskMate AI"></div><div class="topbar-spacer"></div><span class="today-label" id="today-label"></span><a class="logout-button" href="index.html">Log out <span aria-hidden="true">↗</span></a></header>
+      <header class="topbar"><div class="mobile-brand"><img src="assets/logoLong.png" alt="TaskMate AI"></div><div class="topbar-spacer"></div><span class="today-label" id="today-label"></span><button class="logout-button" id="logout-button" type="button">Log out <span aria-hidden="true">↗</span></button></header>
       <section class="greeting"><div><p class="eyebrow">YOUR PERSONAL WORKSPACE</p><h1>Good morning, Alex <span aria-hidden="true">✦</span></h1><p class="greeting-subtitle">A little progress adds up. Let’s make today count.</p></div><div class="date-chip" id="date-chip"></div></section>
 
       <section class="stats-grid" aria-label="Task statistics">
@@ -37,6 +38,7 @@
             <div class="form-bottom"><div class="date-fields"><label class="date-input"><span>Due date</span><input type="date" id="task-date" name="date"></label><label class="date-input"><span>Due time</span><input type="time" id="task-time" name="time"></label></div><label class="reminder-option"><input type="checkbox" id="task-reminder"><span class="checkmark"></span>Email reminder</label></div>
             <div class="form-actions"><button type="button" class="cancel-button hidden" id="cancel-edit">Cancel</button><button class="primary-button" type="submit" id="save-task">Add task <span aria-hidden="true">＋</span></button></div>
           </form>
+          <p class="task-operation-message" id="task-operation-message" role="status" aria-live="polite"></p>
           <div class="task-list-heading"><h3>Task list</h3><span id="visible-count"></span></div>
           <div class="task-list" id="task-list" aria-live="polite"></div>
         </section>

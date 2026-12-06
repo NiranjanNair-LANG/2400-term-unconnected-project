@@ -1,0 +1,3 @@
+.task-operation-message{min-height:18px;margin:8px 3px 0;color:#398261;font-size:.76rem}
+.task-operation-message.error{color:#b33450}
+.task-form button:disabled{cursor:wait;opacity:.7}
