@@ -180,3 +180,180 @@ Codex prompts used:
     Preserve the existing dashboard design and explain how to test each feature.
 
 - Tasks now save.
+
+    I want to add an AI Task Breakdown Generator to my TaskMate AI dashboard using Hugging Face.
+
+
+
+    The purpose is to help users divide large tasks into smaller, actionable steps.
+
+
+
+    Example: User input: "Prepare for my final exam."
+
+
+
+    Expected AI output:
+
+    - Review lecture notes.
+    - Create a study schedule.
+    - Review important chapters.
+    - Complete practice questions.
+    - Take a practice exam.
+
+    Requirements:
+
+    1. Use the pre-existing ai-card's input area and button.
+    2. Connect the feature to my chosen Hugging Face model or Space.
+    3. Return a list of clear, actionable subtasks.
+    4. Display the generated subtasks in a visually appealing format.
+    5. Allow users to add generated subtasks to their task list.
+    6. Include loading indicators and error messages.
+    7. Keep the existing website design.
+
+    Use a backend endpoint for requests requiring a private Hugging Face token. Never expose API tokens in browser JavaScript.
+
+
+
+    Do not invent an API endpoint. Ask me for the Hugging Face model or Space URL and its API documentation before implementing the connection.
+
+
+
+    Explain how the integration works and how I can test it.
+
+- Nothing yet...?
+
+    Use the [https://huggingface.co/spaces/BlinkDL/RWKV-Gradio-1](https://huggingface.co/spaces/BlinkDL/RWKV-Gradio-1) space. The API Documentation is as follows;
+
+    # JavaScript API documentation for BlinkDL/RWKV-Gradio-1
+    API Endpoints: 2
+
+    1. Install the JavaScript client [docs](https://www.gradio.app/guides/getting-started-with-the-js-client) if you don't already have it installed. 
+
+    ```bash
+    npm i -D @gradio/client
+    ```
+
+    2. Find the API endpoint below corresponding to your desired function in the app. Copy the code snippet, replacing the placeholder values with your own input data. If this is a private Space, you may need to pass your Hugging Face token as well. [Read more](https://www.gradio.app/guides/getting-started-with-the-js-client#connecting-to-a-hugging-face-space).
+
+    ### API Name: /evaluate
+
+
+    ```javascript
+    import { Client } from "@gradio/client";
+
+    const client = await Client.connect("BlinkDL/RWKV-Gradio-1");
+    const result = await client.predict("/evaluate", {
+            ctx: "User: write python simulation of SpaceX mars landing
+
+    Assistant: <think></think",
+            token_count: 500,
+            batch_size: 8,
+            temperature: 1.0,
+            top_p: 0.5,
+            presencePenalty: 1,
+            countPenalty: 0.1,
+            penalty_decay: 0.99,
+    });
+
+    console.log(result.data);
+    ```
+
+    Accepts 8 parameters:
+
+    ctx:
+    - Type: string
+    - Default: "User: write python simulation of SpaceX mars landing
+
+    Assistant: <think></think"
+    - The input value that is provided in the Prompt Textbox component. 
+
+    token_count:
+    - Type: number
+    - Default: 500
+    - The input value that is provided in the Max Tokens Slider component. 
+
+    batch_size:
+    - Type: number
+    - Default: 8
+    - The input value that is provided in the Batch Size Slider component. 
+
+    temperature:
+    - Type: number
+    - Default: 1
+    - The input value that is provided in the Temperature Slider component. 
+
+    top_p:
+    - Type: number
+    - Default: 0.5
+    - The input value that is provided in the Top P Slider component. 
+
+    presencePenalty:
+    - Type: number
+    - Default: 1
+    - The input value that is provided in the Presence Penalty Slider component. 
+
+    countPenalty:
+    - Type: number
+    - Default: 0.1
+    - The input value that is provided in the Count Penalty Slider component. 
+
+    penalty_decay:
+    - Type: number
+    - Default: 0.99
+    - The input value that is provided in the Penalty Decay Slider component. 
+
+    Returns 1 element:
+
+    - Type: string
+    - The output value that appears in the "Output" Textbox component.
+
+
+    ### API Name: /lambda
+
+
+    ```javascript
+    import { Client } from "@gradio/client";
+
+    const client = await Client.connect("BlinkDL/RWKV-Gradio-1");
+    const result = await client.predict("/lambda", {
+            x: 0,
+    });
+
+    console.log(result.data);
+    ```
+
+    Accepts 1 parameter:
+
+    x:
+    - Type: any
+    - Required
+    - The input value that is provided in the Example Instructions Dataset component. 
+
+    Returns list of 8 elements:
+
+    [0]: - Type: string
+    - The output value that appears in the "Prompt" Textbox component.
+
+    [1]: - Type: number
+    - The output value that appears in the "Max Tokens" Slider component.
+
+    [2]: - Type: number
+    - The output value that appears in the "Batch Size" Slider component.
+
+    [3]: - Type: number
+    - The output value that appears in the "Temperature" Slider component.
+
+    [4]: - Type: number
+    - The output value that appears in the "Top P" Slider component.
+
+    [5]: - Type: number
+    - The output value that appears in the "Presence Penalty" Slider component.
+
+    [6]: - Type: number
+    - The output value that appears in the "Count Penalty" Slider component.
+
+    [7]: - Type: number
+    - The output value that appears in the "Penalty Decay" Slider component.\
+
+- Added hugging face integration. Now does not launch without Blaze.
